@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Ваши ссылки{% endblock %}
+{% block content %}
+  <h1>Наши ссылки</h1>
+  <div class="links">
+    {% for i in links %}
+      <a class="button wide" href="{{ i.href }}" target="_blank" rel="noopener">{{ i.title }}</a>
+    {% endfor %}
+  </div>
+{% endblock %}

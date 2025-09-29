@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Активация бонуса</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 40px; text-align: center; }
+    .btn { display:inline-block; padding:12px 20px; border-radius:8px; text-decoration:none; }
+    .btn-primary { background:#1c93e3; color:#fff; }
+    .hint { color:#666; margin-top:12px; font-size:14px; }
+  </style>
+</head>
+<body>
+  <h1>🎁 Ваш бонус-код: <strong>{{ code }}</strong></h1>
+  <p>Нажмите кнопку ниже, чтобы активировать бонус в Telegram:</p>
+
+  <!-- Fallback на веб -->
+  <a id="tg-btn"
+     class="btn btn-primary"
+     href="https://t.me/{{ bot_username }}?start={{ code }}">
+    Активировать бонус
+  </a>
+
+  <p class="hint">
+    Если кнопка не открывает приложение, нажмите ещё раз или откройте Telegram вручную и найдите
+    <code>@{{ bot_username }}</code>, затем отправьте команду <code>/start {{ code }}</code>.
+  </p>
+
+  <script>
+    // Попытка открыть нативное приложение Telegram:
+    (function () {
+      var username = "{{ bot_username }}";
+      var startArg = "{{ code }}";
+      var nativeLink = "tg://resolve?domain=" + encodeURIComponent(username) +
+                       "&start=" + encodeURIComponent(startArg);
+
+      // На мобильных/десктопе с установленным Telegram пробуем tg://
+      // Если протокол не обработан — браузер просто останется на странице,
+      // а у нас остаётся href на https://t.me/... как запасной вариант.
+      var isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+      // Для iOS/Android чаще всего можно сразу пробовать tg://
+      if (isIOS || /Android/i.test(navigator.userAgent)) {
+        window.location.href = nativeLink;
+        // через 1 секунду пользователь всё равно сможет нажать запасную ссылку
+        setTimeout(function(){}, 1000);
+      } else {
+        // На десктопе позволим кликнуть — перехватим и попробуем tg://, иначе оставим https
+        var btn = document.getElementById('tg-btn');
+        btn.addEventListener('click', function (e) {
+          // пробуем tg://, а fallback остаётся в href
+          try { window.location.href = nativeLink; } catch (_) {}
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

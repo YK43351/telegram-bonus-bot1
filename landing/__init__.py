@@ -1,0 +1,1 @@
+"""Landing web application package."""
